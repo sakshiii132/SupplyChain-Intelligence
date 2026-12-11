@@ -1,0 +1,36 @@
+﻿# Backend API
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+alembic
+pydantic
+pydantic-settings
+python-dotenv
+
+# Testing and code quality
+pytest
+httpx
+ruff
+
+# Data manipulation
+numpy
+pandas
+scipy
+
+# Machine learning
+scikit-learn
+statsmodels
+
+# Visualization
+matplotlib
+seaborn
+plotly
+
+# Dataset support
+openpyxl
+pyarrow
+
+# Research environment
+jupyterlab
+ipykernel

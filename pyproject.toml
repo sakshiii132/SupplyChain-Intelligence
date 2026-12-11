@@ -1,0 +1,22 @@
+[project]
+name = "supplychain-intelligence"
+version = "0.1.0"
+description = "Predictive and prescriptive supply chain intelligence platform"
+requires-python = ">=3.14"
+dependencies = []
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "backend/tests"]
+python_files = ["test_*.py"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+"backend/app/api/v1/endpoints/*.py" = ["B008"]
+
+"backend/migrations/versions/*.py" = ["E501"]
