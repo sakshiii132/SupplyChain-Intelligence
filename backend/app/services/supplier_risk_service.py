@@ -1,4 +1,4 @@
-﻿from app.services.supplier_delivery_service import SupplierDeliveryService
+from app.services.supplier_delivery_service import SupplierDeliveryService
 
 
 class SupplierRiskService:
@@ -27,11 +27,7 @@ class SupplierRiskService:
 
     @staticmethod
     def calculate_risk(deliveries: list) -> dict:
-        performance = (
-            SupplierDeliveryService.calculate_supplier_performance(
-                deliveries
-            )
-        )
+        performance = SupplierDeliveryService.calculate_supplier_performance(deliveries)
 
         completed = performance["completed_orders"]
 
@@ -50,56 +46,35 @@ class SupplierRiskService:
                 "message": "No completed deliveries available for risk assessment.",
             }
 
-        late_rate = (
-            performance["late_deliveries"] / completed
-        ) * 100
+        late_rate = (performance["late_deliveries"] / completed) * 100
 
         fulfilment_rate = performance["quantity_fulfilment_rate"]
 
         average_delay = performance["average_delay_days"]
 
-        outstanding = (
-            performance["pending_orders"]
-            + performance["partially_received_orders"]
-        )
+        outstanding = performance["pending_orders"] + performance["partially_received_orders"]
 
-        eligible_orders = (
-            performance["total_orders"]
-            - performance["cancelled_orders"]
-        )
+        eligible_orders = performance["total_orders"] - performance["cancelled_orders"]
 
-        outstanding_rate = (
-            outstanding / eligible_orders * 100
-            if eligible_orders else 0
-        )
+        outstanding_rate = outstanding / eligible_orders * 100 if eligible_orders else 0
 
         late_penalty = min(late_rate, 100)
 
-        fulfilment_penalty = (
-            100 - fulfilment_rate
-            if fulfilment_rate is not None else None
-        )
+        fulfilment_penalty = 100 - fulfilment_rate if fulfilment_rate is not None else None
 
-        delay_penalty = (
-            min(average_delay / 30 * 100, 100)
-            if average_delay is not None else None
-        )
+        delay_penalty = min(average_delay / 30 * 100, 100) if average_delay is not None else None
 
         outstanding_penalty = min(outstanding_rate, 100)
 
         factors = {
             "late_delivery_penalty": round(late_penalty, 2),
             "fulfilment_shortfall_penalty": (
-                round(fulfilment_penalty, 2)
-                if fulfilment_penalty is not None else None
+                round(fulfilment_penalty, 2) if fulfilment_penalty is not None else None
             ),
             "delay_severity_penalty": (
-                round(delay_penalty, 2)
-                if delay_penalty is not None else None
+                round(delay_penalty, 2) if delay_penalty is not None else None
             ),
-            "outstanding_orders_penalty": round(
-                outstanding_penalty, 2
-            ),
+            "outstanding_orders_penalty": round(outstanding_penalty, 2),
         }
 
         weighted_score = (
@@ -121,8 +96,5 @@ class SupplierRiskService:
             ),
             "completed_deliveries": completed,
             "risk_factors": factors,
-            "message": (
-                "Risk score is calculated from recorded supplier delivery history."
-            ),
+            "message": ("Risk score is calculated from recorded supplier delivery history."),
         }
-
