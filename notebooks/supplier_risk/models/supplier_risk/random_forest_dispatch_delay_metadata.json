@@ -1,0 +1,33 @@
+{
+    "model_name": "Random Forest",
+    "task": "Supplier dispatch delay prediction",
+    "target": "is_dispatch_late",
+    "classification_threshold": 0.5500000000000002,
+    "test_metrics": {
+        "Accuracy": 0.8172607295022343,
+        "Balanced Accuracy": 0.6070751666903806,
+        "Precision": 0.1872745162348311,
+        "Recall": 0.3546583850931677,
+        "F1 Score": 0.24511697789225156,
+        "ROC-AUC": 0.6547561875835566,
+        "PR-AUC": 0.16080285489773988
+    },
+    "training_dataset": "Olist Brazilian Ecommerce Dataset",
+    "test_samples": 19246,
+    "features": [
+        "total_items",
+        "total_order_value",
+        "total_freight_value",
+        "average_item_price",
+        "seller_state",
+        "seller_city",
+        "purchase_weekday",
+        "purchase_month",
+        "purchase_hour",
+        "deadline_gap_days",
+        "historical_order_count",
+        "historical_late_rate",
+        "historical_average_delay"
+    ],
+    "created_at": "2026-12-15T21:13:28.578595"
+}
