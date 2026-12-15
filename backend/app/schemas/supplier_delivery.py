@@ -1,4 +1,4 @@
-﻿from datetime import date, datetime
+from datetime import date, datetime
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -68,9 +68,7 @@ class SupplierDeliveryCreate(BaseModel):
                     "quantity between zero and the ordered quantity"
                 )
             if self.actual_delivery_date is not None:
-                raise ValueError(
-                    "Actual delivery date must remain empty until fully delivered"
-                )
+                raise ValueError("Actual delivery date must remain empty until fully delivered")
 
         elif self.status == "delivered":
             if self.quantity_received != self.quantity_ordered:
@@ -82,10 +80,7 @@ class SupplierDeliveryCreate(BaseModel):
             if self.actual_delivery_date is not None:
                 raise ValueError("Cancelled deliveries cannot have an actual delivery date")
 
-        if (
-            self.actual_delivery_date is not None
-            and self.actual_delivery_date < self.order_date
-        ):
+        if self.actual_delivery_date is not None and self.actual_delivery_date < self.order_date:
             raise ValueError("Actual delivery date cannot precede order date")
 
         return self
@@ -125,5 +120,3 @@ class SupplierDeliveryResponse(BaseModel):
     status: DeliveryStatus
     notes: str | None
     created_at: datetime
-
-

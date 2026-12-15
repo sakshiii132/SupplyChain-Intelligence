@@ -1,4 +1,4 @@
-﻿from datetime import date
+from datetime import date
 
 from app.repositories.supplier_delivery_repository import (
     SupplierDeliveryRepository,
@@ -14,7 +14,6 @@ from sqlalchemy.orm import Session
 
 
 class SupplierDeliveryService:
-
     @staticmethod
     def _validate_delivery_state(
         expected_delivery_date: date,
@@ -45,15 +44,9 @@ class SupplierDeliveryService:
         if delivery_status == "pending":
             valid = quantity_received == 0 and actual_delivery_date is None
         elif delivery_status == "partially_received":
-            valid = (
-                0 < quantity_received < quantity_ordered
-                and actual_delivery_date is None
-            )
+            valid = 0 < quantity_received < quantity_ordered and actual_delivery_date is None
         elif delivery_status == "delivered":
-            valid = (
-                quantity_received == quantity_ordered
-                and actual_delivery_date is not None
-            )
+            valid = quantity_received == quantity_ordered and actual_delivery_date is not None
         elif delivery_status == "cancelled":
             valid = actual_delivery_date is None
         else:
@@ -216,9 +209,7 @@ class SupplierDeliveryService:
                 "delivered_on_time": None,
             }
 
-        delay_days = (
-            delivery.actual_delivery_date - delivery.expected_delivery_date
-        ).days
+        delay_days = (delivery.actual_delivery_date - delivery.expected_delivery_date).days
 
         return {
             "delay_days": delay_days,
@@ -229,78 +220,46 @@ class SupplierDeliveryService:
     def calculate_supplier_performance(deliveries: list) -> dict:
         total_orders = len(deliveries)
 
-        completed = [
-            delivery for delivery in deliveries
-            if delivery.status == "delivered"
-        ]
+        completed = [delivery for delivery in deliveries if delivery.status == "delivered"]
 
-        pending = [
-            delivery for delivery in deliveries
-            if delivery.status == "pending"
-        ]
+        pending = [delivery for delivery in deliveries if delivery.status == "pending"]
 
         partially_received = [
-            delivery for delivery in deliveries
-            if delivery.status == "partially_received"
+            delivery for delivery in deliveries if delivery.status == "partially_received"
         ]
 
-        cancelled = [
-            delivery for delivery in deliveries
-            if delivery.status == "cancelled"
-        ]
+        cancelled = [delivery for delivery in deliveries if delivery.status == "cancelled"]
 
         performance = [
             SupplierDeliveryService.calculate_delivery_performance(delivery)
             for delivery in completed
         ]
 
-        on_time_count = sum(
-            1 for item in performance
-            if item["delivered_on_time"] is True
-        )
+        on_time_count = sum(1 for item in performance if item["delivered_on_time"] is True)
 
-        late_count = sum(
-            1 for item in performance
-            if item["delivered_on_time"] is False
-        )
+        late_count = sum(1 for item in performance if item["delivered_on_time"] is False)
 
         delays = [
-            max(item["delay_days"], 0)
-            for item in performance
-            if item["delay_days"] is not None
+            max(item["delay_days"], 0) for item in performance if item["delay_days"] is not None
         ]
 
-        eligible_orders = [
-            delivery for delivery in deliveries
-            if delivery.status != "cancelled"
-        ]
+        eligible_orders = [delivery for delivery in deliveries if delivery.status != "cancelled"]
 
-        total_ordered_quantity = sum(
-            delivery.quantity_ordered
-            for delivery in eligible_orders
-        )
+        total_ordered_quantity = sum(delivery.quantity_ordered for delivery in eligible_orders)
 
-        total_received_quantity = sum(
-            delivery.quantity_received
-            for delivery in eligible_orders
-        )
+        total_received_quantity = sum(delivery.quantity_received for delivery in eligible_orders)
 
-        on_time_rate = (
-            round(on_time_count / len(completed) * 100, 2)
-            if completed else None
-        )
+        on_time_rate = round(on_time_count / len(completed) * 100, 2) if completed else None
 
-        average_delay = (
-            round(sum(delays) / len(delays), 2)
-            if delays else None
-        )
+        average_delay = round(sum(delays) / len(delays), 2) if delays else None
 
         fulfilment_rate = (
             round(
                 total_received_quantity / total_ordered_quantity * 100,
                 2,
             )
-            if total_ordered_quantity else None
+            if total_ordered_quantity
+            else None
         )
 
         return {
@@ -333,6 +292,4 @@ class SupplierDeliveryService:
             supplier_id,
         )
 
-        return SupplierDeliveryService.calculate_supplier_performance(
-            deliveries
-        )
+        return SupplierDeliveryService.calculate_supplier_performance(deliveries)

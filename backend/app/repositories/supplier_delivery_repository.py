@@ -1,10 +1,9 @@
-﻿from app.models.supplier_delivery import SupplierDelivery
+from app.models.supplier_delivery import SupplierDelivery
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 
 class SupplierDeliveryRepository:
-
     @staticmethod
     def create(
         db: Session,
@@ -25,9 +24,7 @@ class SupplierDeliveryRepository:
         db: Session,
         delivery_id: int,
     ) -> SupplierDelivery | None:
-        statement = select(SupplierDelivery).where(
-            SupplierDelivery.id == delivery_id
-        )
+        statement = select(SupplierDelivery).where(SupplierDelivery.id == delivery_id)
         return db.scalar(statement)
 
     @staticmethod
@@ -38,18 +35,13 @@ class SupplierDeliveryRepository:
         limit: int = 50,
         delivery_status: str | None = None,
     ) -> list[SupplierDelivery]:
-        statement = select(SupplierDelivery).where(
-            SupplierDelivery.supplier_id == supplier_id
-        )
+        statement = select(SupplierDelivery).where(SupplierDelivery.supplier_id == supplier_id)
 
         if delivery_status is not None:
-            statement = statement.where(
-                SupplierDelivery.status == delivery_status
-            )
+            statement = statement.where(SupplierDelivery.status == delivery_status)
 
         statement = (
-            statement
-            .order_by(
+            statement.order_by(
                 SupplierDelivery.order_date.desc(),
                 SupplierDelivery.id.desc(),
             )

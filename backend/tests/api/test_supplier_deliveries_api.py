@@ -1,9 +1,17 @@
 ﻿from uuid import uuid4
 
+import pytest
 from app.main import app
 from fastapi.testclient import TestClient
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def authenticate_as_admin(admin_headers):
+    client.headers.update(admin_headers)
+    yield
+    client.headers.clear()
 
 
 def create_test_supplier():
@@ -47,15 +55,11 @@ def test_supplier_delivery_lifecycle():
     assert delivery["quantity_ordered"] == 100
     assert delivery["quantity_received"] == 0
 
-    list_response = client.get(
-        f"/api/v1/suppliers/{supplier_id}/deliveries/"
-    )
+    list_response = client.get(f"/api/v1/suppliers/{supplier_id}/deliveries/")
     assert list_response.status_code == 200
     assert any(item["id"] == delivery_id for item in list_response.json())
 
-    detail_response = client.get(
-        f"/api/v1/suppliers/{supplier_id}/deliveries/{delivery_id}"
-    )
+    detail_response = client.get(f"/api/v1/suppliers/{supplier_id}/deliveries/{delivery_id}")
     assert detail_response.status_code == 200
     assert detail_response.json()["id"] == delivery_id
 
@@ -87,9 +91,7 @@ def test_supplier_delivery_status_filter():
     supplier_id = create_test_supplier()
     create_test_delivery(supplier_id)
 
-    response = client.get(
-        f"/api/v1/suppliers/{supplier_id}/deliveries/?status=pending"
-    )
+    response = client.get(f"/api/v1/suppliers/{supplier_id}/deliveries/?status=pending")
 
     assert response.status_code == 200
     assert all(item["status"] == "pending" for item in response.json())
@@ -127,17 +129,13 @@ def test_supplier_delivery_rejects_null_required_update_fields():
             f"/api/v1/suppliers/{supplier_id}/deliveries/{delivery_id}",
             json={field: None},
         )
-        assert response.status_code == 422, (
-            f"{field} accepted null: {response.text}"
-        )
+        assert response.status_code == 422, f"{field} accepted null: {response.text}"
 
 
 def test_supplier_delivery_not_found():
     supplier_id = create_test_supplier()
 
-    response = client.get(
-        f"/api/v1/suppliers/{supplier_id}/deliveries/999999999"
-    )
+    response = client.get(f"/api/v1/suppliers/{supplier_id}/deliveries/999999999")
     assert response.status_code == 404
 
 
@@ -146,18 +144,14 @@ def test_supplier_delivery_wrong_supplier():
     other_supplier_id = create_test_supplier()
     delivery = create_test_delivery(supplier_id)
 
-    response = client.get(
-        f"/api/v1/suppliers/{other_supplier_id}/deliveries/{delivery['id']}"
-    )
+    response = client.get(f"/api/v1/suppliers/{other_supplier_id}/deliveries/{delivery['id']}")
     assert response.status_code == 404
 
 
 def test_supplier_delivery_pagination_validation():
     supplier_id = create_test_supplier()
 
-    response = client.get(
-        f"/api/v1/suppliers/{supplier_id}/deliveries/?limit=500"
-    )
+    response = client.get(f"/api/v1/suppliers/{supplier_id}/deliveries/?limit=500")
     assert response.status_code == 422
 
 
@@ -216,9 +210,7 @@ def test_supplier_performance_analytics():
         )
         assert response.status_code == 201, response.text
 
-    response = client.get(
-        f"/api/v1/suppliers/{supplier_id}/performance"
-    )
+    response = client.get(f"/api/v1/suppliers/{supplier_id}/performance")
 
     assert response.status_code == 200, response.text
 
@@ -243,9 +235,7 @@ def test_supplier_performance_analytics():
 def test_supplier_performance_without_deliveries():
     supplier_id = create_test_supplier()
 
-    response = client.get(
-        f"/api/v1/suppliers/{supplier_id}/performance"
-    )
+    response = client.get(f"/api/v1/suppliers/{supplier_id}/performance")
 
     assert response.status_code == 200, response.text
 
@@ -259,9 +249,7 @@ def test_supplier_performance_without_deliveries():
 
 
 def test_supplier_performance_supplier_not_found():
-    response = client.get(
-        "/api/v1/suppliers/999999999/performance"
-    )
+    response = client.get("/api/v1/suppliers/999999999/performance")
 
     assert response.status_code == 404
 
@@ -292,9 +280,7 @@ def test_supplier_risk_reliable_supplier():
             "2026-12-05",
         )
 
-    response = client.get(
-        f"/api/v1/suppliers/{supplier_id}/risk"
-    )
+    response = client.get(f"/api/v1/suppliers/{supplier_id}/risk")
 
     assert response.status_code == 200, response.text
 
@@ -315,9 +301,7 @@ def test_supplier_risk_high_risk_supplier():
             "2027-01-04",
         )
 
-    response = client.get(
-        f"/api/v1/suppliers/{supplier_id}/risk"
-    )
+    response = client.get(f"/api/v1/suppliers/{supplier_id}/risk")
 
     assert response.status_code == 200, response.text
 
@@ -333,9 +317,7 @@ def test_supplier_risk_without_completed_deliveries():
     supplier_id = create_test_supplier()
     create_test_delivery(supplier_id)
 
-    response = client.get(
-        f"/api/v1/suppliers/{supplier_id}/risk"
-    )
+    response = client.get(f"/api/v1/suppliers/{supplier_id}/risk")
 
     assert response.status_code == 200, response.text
 
@@ -347,8 +329,37 @@ def test_supplier_risk_without_completed_deliveries():
 
 
 def test_supplier_risk_supplier_not_found():
-    response = client.get(
-        "/api/v1/suppliers/999999999/risk"
-    )
+    response = client.get("/api/v1/suppliers/999999999/risk")
 
     assert response.status_code == 404
+
+
+def test_analyst_can_read_supplier_deliveries(analyst_headers):
+    supplier_id = create_test_supplier()
+    analyst_client = TestClient(app, headers=analyst_headers)
+
+    response = analyst_client.get(
+        f"/api/v1/suppliers/{supplier_id}/deliveries/"
+    )
+
+    assert response.status_code == 200
+    assert isinstance(response.json(), list)
+
+
+def test_analyst_cannot_create_supplier_delivery(analyst_headers):
+    supplier_id = create_test_supplier()
+    analyst_client = TestClient(app, headers=analyst_headers)
+
+    response = analyst_client.post(
+        f"/api/v1/suppliers/{supplier_id}/deliveries/",
+        json={
+            "purchase_order_number": f"PO-ANALYST-{uuid4().hex[:10]}",
+            "order_date": "2026-12-01",
+            "expected_delivery_date": "2026-12-05",
+            "quantity_ordered": 100,
+            "quantity_received": 0,
+            "status": "pending",
+        },
+    )
+
+    assert response.status_code == 403

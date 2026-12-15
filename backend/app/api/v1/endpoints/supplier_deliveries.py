@@ -1,7 +1,9 @@
-﻿from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
+from app.api.v1.endpoints.auth import require_role
 from app.core.database import get_db
+from app.models.user import UserRole
 from app.schemas.supplier_delivery import (
     SupplierDeliveryCreate,
     SupplierDeliveryResponse,
@@ -12,6 +14,9 @@ from app.services.supplier_delivery_service import SupplierDeliveryService
 router = APIRouter(
     prefix="/suppliers/{supplier_id}/deliveries",
     tags=["Supplier Deliveries"],
+    dependencies=[
+        Depends(require_role(UserRole.ADMIN, UserRole.ANALYST))
+    ],
 )
 
 
@@ -19,6 +24,7 @@ router = APIRouter(
     "/",
     response_model=SupplierDeliveryResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def create_supplier_delivery(
     supplier_id: int,
@@ -68,6 +74,7 @@ def get_supplier_delivery(
 @router.patch(
     "/{delivery_id}",
     response_model=SupplierDeliveryResponse,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def update_supplier_delivery(
     supplier_id: int,
