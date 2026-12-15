@@ -1,4 +1,4 @@
-﻿"""Create inventory movement ledger with opening balance history."""
+"""Create inventory movement ledger with opening balance history."""
 
 from collections.abc import Sequence
 
@@ -49,8 +49,7 @@ def upgrade() -> None:
             name="ck_movement_reserved_balance",
         ),
         sa.CheckConstraint(
-            "reserved_before <= quantity_before "
-            "AND reserved_after <= quantity_after",
+            "reserved_before <= quantity_before AND reserved_after <= quantity_after",
             name="ck_movement_reserved_lte_quantity",
         ),
         sa.CheckConstraint(

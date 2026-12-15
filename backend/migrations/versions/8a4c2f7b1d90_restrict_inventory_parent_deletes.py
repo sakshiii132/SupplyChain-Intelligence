@@ -1,4 +1,4 @@
-﻿"""Restrict deletion of products and warehouses referenced by inventory."""
+"""Restrict deletion of products and warehouses referenced by inventory."""
 
 from alembic import op
 
