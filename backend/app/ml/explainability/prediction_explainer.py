@@ -1,5 +1,4 @@
-﻿import pandas as pd
-
+import pandas as pd
 from app.ml.explainability.demand_explainer import DemandExplainer
 
 
@@ -15,9 +14,7 @@ class PredictionExplainer:
         missing = set(self.features) - set(feature_values)
 
         if missing:
-            raise ValueError(
-                f"Missing required features: {sorted(missing)}"
-            )
+            raise ValueError(f"Missing required features: {sorted(missing)}")
 
         values = pd.DataFrame(
             [[feature_values[name] for name in self.features]],
@@ -36,6 +33,7 @@ class PredictionExplainer:
             for name, coefficient in zip(
                 self.features,
                 self.model.coef_,
+                strict=False,
             )
         ]
 
@@ -44,9 +42,8 @@ class PredictionExplainer:
             reverse=True,
         )
 
-        reconstructed = (
-            float(self.model.intercept_)
-            + sum(item["contribution"] for item in contributions)
+        reconstructed = float(self.model.intercept_) + sum(
+            item["contribution"] for item in contributions
         )
 
         return {

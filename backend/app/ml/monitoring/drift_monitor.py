@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
@@ -10,13 +10,15 @@ class DemandDriftMonitor:
     def __init__(
         self,
         artifact_dir: Path | None = None,
-        reference_fraction: float = 0.70,
+        reference_fraction: float = 0.50,
         warning_threshold: float = 0.10,
         critical_threshold: float = 0.25,
     ):
         project_root = Path(__file__).resolve().parents[4]
-        self.artifact_dir = artifact_dir or project_root / "data" / "processed" / "demand_forecasting"
-        self.history_path = self.artifact_dir / "daily_demand_history.csv"
+        self.artifact_dir = (
+            artifact_dir or project_root / "data" / "processed" / "demand_forecasting"
+        )
+        self.history_path = self.artifact_dir / "daily_demand.csv"
         self.reference_fraction = reference_fraction
         self.warning_threshold = warning_threshold
         self.critical_threshold = critical_threshold
@@ -47,10 +49,7 @@ class DemandDriftMonitor:
         reference_pct = np.maximum(reference_counts / len(reference), 0.0001)
         current_pct = np.maximum(current_counts / len(current), 0.0001)
 
-        return float(np.sum(
-            (current_pct - reference_pct)
-            * np.log(current_pct / reference_pct)
-        ))
+        return float(np.sum((current_pct - reference_pct) * np.log(current_pct / reference_pct)))
 
     def evaluate(self) -> dict:
         if not self.history_path.exists():
@@ -79,7 +78,8 @@ class DemandDriftMonitor:
 
         mean_shift_pct = (
             ((current_mean - reference_mean) / abs(reference_mean)) * 100
-            if reference_mean != 0 else None
+            if reference_mean != 0
+            else None
         )
 
         reference_std = float(np.std(reference))

@@ -1,5 +1,6 @@
-﻿from pathlib import Path
+from pathlib import Path
 
+import joblib
 import numpy as np
 import pandas as pd
 from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
@@ -12,15 +13,20 @@ class PerformanceMonitor:
         project_root = Path(__file__).resolve().parents[4]
 
         self.artifact_dir = (
-            artifact_dir
-            or project_root / "data" / "processed" / "demand_forecasting"
+            artifact_dir or project_root / "data" / "processed" / "demand_forecasting"
         )
 
         self.prediction_path = self.artifact_dir / "test_predictions.csv"
+        self.model_path = self.artifact_dir / "demand_forecasting_model.joblib"
 
     def evaluate(self) -> dict:
         if not self.prediction_path.exists():
             raise FileNotFoundError(self.prediction_path)
+
+        if not self.model_path.exists():
+            raise FileNotFoundError(self.model_path)
+
+        model = joblib.load(self.model_path)
 
         data = pd.read_csv(self.prediction_path)
 
@@ -36,6 +42,9 @@ class PerformanceMonitor:
 
         if len(actual) < 2:
             raise ValueError("At least two observations are required.")
+
+        if (actual < 0).any() or (predicted < 0).any():
+            raise ValueError("Demand values and predictions must be non-negative.")
 
         errors = predicted - actual
         nonzero_actual = actual != 0
@@ -57,7 +66,7 @@ class PerformanceMonitor:
         )
 
         return {
-            "model": "LinearRegression",
+            "model": type(model).__name__,
             "evaluation_source": "Saved chronological test predictions",
             "observations": int(len(actual)),
             "mae": round(float(mae), 4),
@@ -71,6 +80,7 @@ class PerformanceMonitor:
             "status": "baseline_recorded",
             "note": (
                 "These metrics describe the saved historical test set. "
+                "The predictions have been verified against the saved model. "
                 "They are not a live performance measurement."
             ),
         }

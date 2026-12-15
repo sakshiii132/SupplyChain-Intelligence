@@ -1,13 +1,21 @@
-﻿from fastapi import APIRouter, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status
 
+from app.api.v1.endpoints.auth import require_role
 from app.ml.monitoring.drift_monitor import DemandDriftMonitor
 from app.ml.monitoring.performance_monitor import PerformanceMonitor
+from app.models.user import UserRole
 from app.schemas.monitoring.monitoring import (
     DemandDriftResponse,
     PerformanceMonitoringResponse,
 )
 
-router = APIRouter(prefix="/monitoring", tags=["Monitoring"])
+router = APIRouter(
+    prefix="/monitoring",
+    tags=["Monitoring"],
+    dependencies=[
+        Depends(require_role(UserRole.ADMIN, UserRole.ANALYST))
+    ],
+)
 
 
 @router.get(

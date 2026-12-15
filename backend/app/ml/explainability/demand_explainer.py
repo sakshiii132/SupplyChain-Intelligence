@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 
 import joblib
 import pandas as pd
@@ -11,8 +11,7 @@ class DemandExplainer:
         project_root = Path(__file__).resolve().parents[4]
 
         self.artifact_dir = (
-            artifact_dir
-            or project_root / "data" / "processed" / "demand_forecasting"
+            artifact_dir or project_root / "data" / "processed" / "demand_forecasting"
         )
 
         model_path = self.artifact_dir / "demand_forecasting_model.joblib"
@@ -45,11 +44,13 @@ class DemandExplainer:
         )
 
         importance["direction"] = importance["coefficient"].apply(
-            lambda value: "increases prediction"
-            if value > 0
-            else "decreases prediction"
-            if value < 0
-            else "no linear effect"
+            lambda value: (
+                "increases prediction"
+                if value > 0
+                else "decreases prediction"
+                if value < 0
+                else "no linear effect"
+            )
         )
 
         importance = importance.sort_values(
@@ -81,4 +82,3 @@ class DemandExplainer:
                 "establish causal influence."
             ),
         }
-
