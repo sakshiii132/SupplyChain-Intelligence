@@ -1,4 +1,4 @@
-﻿from app.repositories.inventory_movement_repository import (
+from app.repositories.inventory_movement_repository import (
     InventoryMovementRepository,
 )
 from app.repositories.inventory_repository import InventoryRepository
@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session
 
 
 class InventoryService:
-
     @staticmethod
     def create_inventory(db: Session, inventory_data: InventoryCreate):
         product = ProductRepository.get_by_id(db, inventory_data.product_id)
@@ -22,9 +21,7 @@ class InventoryService:
                 detail="Product not found.",
             )
 
-        warehouse = WarehouseRepository.get_by_id(
-            db, inventory_data.warehouse_id
-        )
+        warehouse = WarehouseRepository.get_by_id(db, inventory_data.warehouse_id)
 
         if warehouse is None:
             raise HTTPException(
@@ -41,10 +38,7 @@ class InventoryService:
         if existing:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
-                detail=(
-                    "Inventory record already exists for this "
-                    "product and warehouse."
-                ),
+                detail=("Inventory record already exists for this product and warehouse."),
             )
 
         try:
@@ -135,9 +129,7 @@ class InventoryService:
             )
 
         try:
-            updated_inventory = InventoryRepository.update(
-                db, inventory, inventory_data
-            )
+            updated_inventory = InventoryRepository.update(db, inventory, inventory_data)
             db.commit()
             db.refresh(updated_inventory)
             return updated_inventory

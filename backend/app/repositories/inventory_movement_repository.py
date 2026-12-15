@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 
 from app.models.inventory import Inventory
 from app.models.inventory_movement import InventoryMovement
@@ -7,17 +7,12 @@ from sqlalchemy.orm import Session
 
 
 class InventoryMovementRepository:
-
     @staticmethod
     def get_inventory_for_update(
         db: Session,
         inventory_id: int,
     ) -> Inventory | None:
-        statement = (
-            select(Inventory)
-            .where(Inventory.id == inventory_id)
-            .with_for_update()
-        )
+        statement = select(Inventory).where(Inventory.id == inventory_id).with_for_update()
         return db.scalar(statement)
 
     @staticmethod
@@ -42,28 +37,19 @@ class InventoryMovementRepository:
         end_date: datetime | None = None,
     ) -> list[InventoryMovement]:
 
-        statement = select(InventoryMovement).where(
-            InventoryMovement.inventory_id == inventory_id
-        )
+        statement = select(InventoryMovement).where(InventoryMovement.inventory_id == inventory_id)
 
         if movement_type is not None:
-            statement = statement.where(
-                InventoryMovement.movement_type == movement_type
-            )
+            statement = statement.where(InventoryMovement.movement_type == movement_type)
 
         if start_date is not None:
-            statement = statement.where(
-                InventoryMovement.created_at >= start_date
-            )
+            statement = statement.where(InventoryMovement.created_at >= start_date)
 
         if end_date is not None:
-            statement = statement.where(
-                InventoryMovement.created_at <= end_date
-            )
+            statement = statement.where(InventoryMovement.created_at <= end_date)
 
         statement = (
-            statement
-            .order_by(
+            statement.order_by(
                 InventoryMovement.created_at.desc(),
                 InventoryMovement.id.desc(),
             )

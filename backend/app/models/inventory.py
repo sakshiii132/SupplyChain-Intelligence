@@ -24,7 +24,6 @@ if TYPE_CHECKING:
     from app.models.warehouse import Warehouse
 
 
-
 class Inventory(Base):
     __tablename__ = "inventory"
 

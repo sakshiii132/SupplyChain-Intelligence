@@ -1,4 +1,3 @@
-
 from app.models.inventory import Inventory
 from app.schemas.inventory import InventoryCreate, InventoryUpdate
 from sqlalchemy import select
@@ -6,7 +5,6 @@ from sqlalchemy.orm import Session
 
 
 class InventoryRepository:
-
     @staticmethod
     def create(db: Session, inventory_data: InventoryCreate) -> Inventory:
         inventory = Inventory(**inventory_data.model_dump())
@@ -38,12 +36,7 @@ class InventoryRepository:
         skip: int = 0,
         limit: int = 50,
     ) -> list[Inventory]:
-        statement = (
-            select(Inventory)
-            .order_by(Inventory.id)
-            .offset(skip)
-            .limit(limit)
-        )
+        statement = select(Inventory).order_by(Inventory.id).offset(skip).limit(limit)
         return list(db.scalars(statement).all())
 
     @staticmethod
@@ -52,9 +45,7 @@ class InventoryRepository:
         warehouse_id: int,
     ) -> list[Inventory]:
         statement = (
-            select(Inventory)
-            .where(Inventory.warehouse_id == warehouse_id)
-            .order_by(Inventory.id)
+            select(Inventory).where(Inventory.warehouse_id == warehouse_id).order_by(Inventory.id)
         )
         return list(db.scalars(statement).all())
 

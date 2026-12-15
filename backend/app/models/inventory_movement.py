@@ -21,7 +21,6 @@ if TYPE_CHECKING:
     from app.models.inventory import Inventory
 
 
-
 class InventoryMovement(Base):
     __tablename__ = "inventory_movements"
 
@@ -35,8 +34,7 @@ class InventoryMovement(Base):
             name="ck_movement_reserved_nonnegative",
         ),
         CheckConstraint(
-            "reserved_before <= quantity_before "
-            "AND reserved_after <= quantity_after",
+            "reserved_before <= quantity_before AND reserved_after <= quantity_after",
             name="ck_movement_reserved_lte_quantity",
         ),
         CheckConstraint(

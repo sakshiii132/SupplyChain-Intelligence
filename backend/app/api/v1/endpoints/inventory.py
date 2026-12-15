@@ -1,9 +1,11 @@
-﻿from datetime import datetime
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
+from app.api.v1.endpoints.auth import require_role
 from app.core.database import get_db
+from app.models.user import UserRole
 from app.schemas.inventory import (
     InventoryCreate,
     InventoryResponse,
@@ -18,13 +20,20 @@ from app.services.inventory_movement_service import (
 )
 from app.services.inventory_service import InventoryService
 
-router = APIRouter(prefix="/inventory", tags=["Inventory"])
+router = APIRouter(
+    prefix="/inventory",
+    tags=["Inventory"],
+    dependencies=[
+        Depends(require_role(UserRole.ADMIN, UserRole.ANALYST))
+    ],
+)
 
 
 @router.post(
     "/",
     response_model=InventoryResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def create_inventory(
     inventory_data: InventoryCreate,
@@ -86,6 +95,7 @@ def _apply_movement(
     "/{inventory_id}/movements/stock-in",
     response_model=InventoryMovementResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def stock_in(
     inventory_id: int,
@@ -99,6 +109,7 @@ def stock_in(
     "/{inventory_id}/movements/stock-out",
     response_model=InventoryMovementResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def stock_out(
     inventory_id: int,
@@ -112,36 +123,35 @@ def stock_out(
     "/{inventory_id}/movements/adjustment-in",
     response_model=InventoryMovementResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def adjustment_in(
     inventory_id: int,
     movement_data: StockMovementRequest,
     db: Session = Depends(get_db),
 ):
-    return _apply_movement(
-        inventory_id, "adjustment_in", movement_data, db
-    )
+    return _apply_movement(inventory_id, "adjustment_in", movement_data, db)
 
 
 @router.post(
     "/{inventory_id}/movements/adjustment-out",
     response_model=InventoryMovementResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def adjustment_out(
     inventory_id: int,
     movement_data: StockMovementRequest,
     db: Session = Depends(get_db),
 ):
-    return _apply_movement(
-        inventory_id, "adjustment_out", movement_data, db
-    )
+    return _apply_movement(inventory_id, "adjustment_out", movement_data, db)
 
 
 @router.post(
     "/{inventory_id}/movements/reserve",
     response_model=InventoryMovementResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def reserve_stock(
     inventory_id: int,
@@ -155,6 +165,7 @@ def reserve_stock(
     "/{inventory_id}/movements/release",
     response_model=InventoryMovementResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def release_stock(
     inventory_id: int,
@@ -172,18 +183,24 @@ def get_inventory(
     return InventoryService.get_inventory(db, inventory_id)
 
 
-@router.patch("/{inventory_id}", response_model=InventoryResponse)
+@router.patch(
+    "/{inventory_id}",
+    response_model=InventoryResponse,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
+)
 def update_inventory(
     inventory_id: int,
     inventory_data: InventoryUpdate,
     db: Session = Depends(get_db),
 ):
-    return InventoryService.update_inventory(
-        db, inventory_id, inventory_data
-    )
+    return InventoryService.update_inventory(db, inventory_id, inventory_data)
 
 
-@router.delete("/{inventory_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{inventory_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
+)
 def delete_inventory(
     inventory_id: int,
     db: Session = Depends(get_db),
@@ -201,4 +218,3 @@ def get_warehouse_inventory(
     db: Session = Depends(get_db),
 ):
     return InventoryService.get_warehouse_inventory(db, warehouse_id)
-

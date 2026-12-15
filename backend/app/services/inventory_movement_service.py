@@ -1,4 +1,4 @@
-﻿from app.repositories.inventory_movement_repository import (
+from app.repositories.inventory_movement_repository import (
     InventoryMovementRepository,
 )
 from app.repositories.inventory_repository import InventoryRepository
@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 
 
 class InventoryMovementService:
-
     MOVEMENT_TYPES = {
         "stock_in",
         "stock_out",
@@ -39,11 +38,9 @@ class InventoryMovementService:
                 detail="Movement quantity must be greater than zero.",
             )
 
-        inventory = (
-            InventoryMovementRepository.get_inventory_for_update(
-                db,
-                inventory_id,
-            )
+        inventory = InventoryMovementRepository.get_inventory_for_update(
+            db,
+            inventory_id,
         )
 
         if inventory is None:
@@ -69,10 +66,7 @@ class InventoryMovementService:
                 db.rollback()
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-                    detail=(
-                        "Insufficient available stock. "
-                        f"Available: {available_quantity}."
-                    ),
+                    detail=(f"Insufficient available stock. Available: {available_quantity}."),
                 )
 
             quantity_change = -quantity
@@ -160,9 +154,7 @@ class InventoryMovementService:
                 detail="Invalid pagination parameters.",
             )
 
-        allowed_types = (
-            InventoryMovementService.MOVEMENT_TYPES | {"opening_balance"}
-        )
+        allowed_types = InventoryMovementService.MOVEMENT_TYPES | {"opening_balance"}
 
         if movement_type is not None and movement_type not in allowed_types:
             raise HTTPException(
@@ -172,19 +164,14 @@ class InventoryMovementService:
 
         for date_value in (start_date, end_date):
             if date_value is not None and (
-                date_value.tzinfo is None
-                or date_value.utcoffset() is None
+                date_value.tzinfo is None or date_value.utcoffset() is None
             ):
                 raise HTTPException(
                     status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                     detail="Date filters must include a timezone offset.",
                 )
 
-        if (
-            start_date is not None
-            and end_date is not None
-            and start_date > end_date
-        ):
+        if start_date is not None and end_date is not None and start_date > end_date:
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail="start_date cannot be later than end_date.",

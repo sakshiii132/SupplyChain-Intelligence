@@ -1,5 +1,6 @@
-﻿from uuid import uuid4
+from uuid import uuid4
 
+import pytest
 from app.core.database import SessionLocal
 from app.main import app
 from app.models.inventory import Inventory
@@ -8,6 +9,13 @@ from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def authenticate_as_admin(admin_headers):
+    client.headers.update(admin_headers)
+    yield
+    client.headers.clear()
 
 
 def create_test_product_and_warehouse():
@@ -48,16 +56,10 @@ def cleanup_inventory_setup(product_id, warehouse_id):
 
         if inventory_ids:
             db.execute(
-                delete(InventoryMovement).where(
-                    InventoryMovement.inventory_id.in_(inventory_ids)
-                )
+                delete(InventoryMovement).where(InventoryMovement.inventory_id.in_(inventory_ids))
             )
 
-            db.execute(
-                delete(Inventory).where(
-                    Inventory.id.in_(inventory_ids)
-                )
-            )
+            db.execute(delete(Inventory).where(Inventory.id.in_(inventory_ids)))
 
         db.commit()
 
@@ -99,9 +101,7 @@ def test_inventory_create_read_update_and_delete():
         assert inventory["quantity_on_hand"] == 100
         assert inventory["reserved_quantity"] == 20
 
-        history_response = client.get(
-            f"/api/v1/inventory/{inventory_id}/movements"
-        )
+        history_response = client.get(f"/api/v1/inventory/{inventory_id}/movements")
 
         assert history_response.status_code == 200
         history = history_response.json()
@@ -112,9 +112,7 @@ def test_inventory_create_read_update_and_delete():
         assert history[0]["quantity_after"] == 100
         assert history[0]["reserved_after"] == 20
 
-        read_response = client.get(
-            f"/api/v1/inventory/{inventory_id}"
-        )
+        read_response = client.get(f"/api/v1/inventory/{inventory_id}")
 
         assert read_response.status_code == 200
 
@@ -160,23 +158,17 @@ def test_inventory_create_read_update_and_delete():
         assert stock_out_response.status_code == 201, stock_out_response.text
         assert stock_out_response.json()["quantity_after"] == 80
 
-        final_inventory = client.get(
-            f"/api/v1/inventory/{inventory_id}"
-        ).json()
+        final_inventory = client.get(f"/api/v1/inventory/{inventory_id}").json()
 
         assert final_inventory["quantity_on_hand"] == 80
         assert final_inventory["reserved_quantity"] == 20
 
-        warehouse_response = client.get(
-            f"/api/v1/inventory/warehouse/{warehouse['id']}"
-        )
+        warehouse_response = client.get(f"/api/v1/inventory/warehouse/{warehouse['id']}")
 
         assert warehouse_response.status_code == 200
         assert len(warehouse_response.json()) == 1
 
-        delete_response = client.delete(
-            f"/api/v1/inventory/{inventory_id}"
-        )
+        delete_response = client.delete(f"/api/v1/inventory/{inventory_id}")
 
         assert delete_response.status_code == 409
 
@@ -246,9 +238,7 @@ def test_reserved_quantity_cannot_exceed_stock():
 
         assert invalid_stock_out.status_code == 422
 
-        unchanged_inventory = client.get(
-            f"/api/v1/inventory/{inventory_id}"
-        ).json()
+        unchanged_inventory = client.get(f"/api/v1/inventory/{inventory_id}").json()
 
         assert unchanged_inventory["quantity_on_hand"] == 10
         assert unchanged_inventory["reserved_quantity"] == 5
@@ -333,21 +323,15 @@ def test_adjustments_reserve_and_release():
         )
         assert invalid_adjustment_out.status_code == 422
 
-        final_inventory = client.get(
-            f"/api/v1/inventory/{inventory_id}"
-        ).json()
+        final_inventory = client.get(f"/api/v1/inventory/{inventory_id}").json()
 
         assert final_inventory["quantity_on_hand"] == 105
         assert final_inventory["reserved_quantity"] == 30
 
-        history = client.get(
-            f"/api/v1/inventory/{inventory_id}/movements"
-        )
+        history = client.get(f"/api/v1/inventory/{inventory_id}/movements")
 
         assert history.status_code == 200
-        movement_types = {
-            movement["movement_type"] for movement in history.json()
-        }
+        movement_types = {movement["movement_type"] for movement in history.json()}
 
         assert {
             "opening_balance",
@@ -360,6 +344,7 @@ def test_adjustments_reserve_and_release():
     finally:
         cleanup_inventory_setup(product["id"], warehouse["id"])
         cleanup_test_parents(product["id"], warehouse["id"])
+
 
 def test_inventory_movement_history_filters_and_pagination():
     product, warehouse = create_test_product_and_warehouse()
@@ -424,9 +409,7 @@ def test_inventory_movement_history_filters_and_pagination():
         )
         assert date_filter.status_code == 200
 
-        date_filter_ids = {
-            movement["id"] for movement in date_filter.json()
-        }
+        date_filter_ids = {movement["id"] for movement in date_filter.json()}
         assert opening["id"] in date_filter_ids
         assert stock_in["id"] in date_filter_ids
         assert reserve["id"] not in date_filter_ids

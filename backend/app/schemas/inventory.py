@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from decimal import Decimal
 
 from pydantic import (
@@ -15,26 +15,20 @@ class InventoryCreate(BaseModel):
 
     quantity_on_hand: int = Field(default=0, ge=0)
     reserved_quantity: int = Field(default=0, ge=0)
-    unit_cost: Decimal | None = Field(
-        default=None, ge=0, max_digits=12, decimal_places=2
-    )
+    unit_cost: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     reorder_point: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
     def validate_reserved_quantity(self):
         if self.reserved_quantity > self.quantity_on_hand:
-            raise ValueError(
-                "Reserved quantity cannot exceed quantity on hand"
-            )
+            raise ValueError("Reserved quantity cannot exceed quantity on hand")
         return self
 
 
 class InventoryUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    unit_cost: Decimal | None = Field(
-        default=None, ge=0, max_digits=12, decimal_places=2
-    )
+    unit_cost: Decimal | None = Field(default=None, ge=0, max_digits=12, decimal_places=2)
     reorder_point: int | None = Field(default=None, ge=0)
 
 
