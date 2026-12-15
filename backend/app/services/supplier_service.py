@@ -1,4 +1,3 @@
-
 from app.repositories.supplier_repository import SupplierRepository
 from app.schemas.supplier import SupplierCreate, SupplierUpdate
 from fastapi import HTTPException, status
@@ -7,7 +6,6 @@ from sqlalchemy.orm import Session
 
 
 class SupplierService:
-
     @staticmethod
     def create_supplier(db: Session, supplier_data: SupplierCreate):
         existing = SupplierRepository.get_by_code(db, supplier_data.code)
@@ -83,9 +81,7 @@ class SupplierService:
                 )
 
         try:
-            updated_supplier = SupplierRepository.update(
-                db, supplier, supplier_data
-            )
+            updated_supplier = SupplierRepository.update(db, supplier, supplier_data)
             db.commit()
             db.refresh(updated_supplier)
             return updated_supplier

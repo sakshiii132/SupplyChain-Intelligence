@@ -1,4 +1,3 @@
-
 from app.models.supplier import Supplier
 from app.schemas.supplier import SupplierCreate, SupplierUpdate
 from sqlalchemy import select
@@ -6,7 +5,6 @@ from sqlalchemy.orm import Session
 
 
 class SupplierRepository:
-
     @staticmethod
     def create(db: Session, supplier_data: SupplierCreate) -> Supplier:
         supplier = Supplier(**supplier_data.model_dump())
@@ -31,12 +29,7 @@ class SupplierRepository:
         skip: int = 0,
         limit: int = 50,
     ) -> list[Supplier]:
-        statement = (
-            select(Supplier)
-            .order_by(Supplier.id)
-            .offset(skip)
-            .limit(limit)
-        )
+        statement = select(Supplier).order_by(Supplier.id).offset(skip).limit(limit)
         return list(db.scalars(statement).all())
 
     @staticmethod

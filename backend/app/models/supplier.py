@@ -1,4 +1,3 @@
-﻿
 from datetime import datetime
 
 from sqlalchemy import (
@@ -26,8 +25,7 @@ class Supplier(Base):
             name="ck_suppliers_lead_time_nonnegative",
         ),
         CheckConstraint(
-            "reliability_score IS NULL OR "
-            "(reliability_score >= 0 AND reliability_score <= 100)",
+            "reliability_score IS NULL OR (reliability_score >= 0 AND reliability_score <= 100)",
             name="ck_suppliers_reliability_score_range",
         ),
     )
@@ -37,27 +35,15 @@ class Supplier(Base):
     code: Mapped[str] = mapped_column(String(50), nullable=False)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
 
-    contact_email: Mapped[str | None] = mapped_column(
-        String(255), nullable=True
-    )
-    contact_phone: Mapped[str | None] = mapped_column(
-        String(30), nullable=True
-    )
-    country: Mapped[str | None] = mapped_column(
-        String(100), nullable=True
-    )
+    contact_email: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    contact_phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
+    country: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
-    lead_time_days: Mapped[int | None] = mapped_column(
-        nullable=True
-    )
+    lead_time_days: Mapped[int | None] = mapped_column(nullable=True)
 
-    reliability_score: Mapped[float | None] = mapped_column(
-        Numeric(5, 2), nullable=True
-    )
+    reliability_score: Mapped[float | None] = mapped_column(Numeric(5, 2), nullable=True)
 
-    is_active: Mapped[bool] = mapped_column(
-        Boolean, nullable=False, default=True
-    )
+    is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
@@ -66,4 +52,3 @@ class Supplier(Base):
     )
 
     deliveries = relationship("SupplierDelivery", back_populates="supplier")
-
