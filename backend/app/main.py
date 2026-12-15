@@ -6,6 +6,7 @@ from fastapi import FastAPI
 
 from app.api.v1.endpoints.health import router as health_router
 from app.api.v1.endpoints.inventory import router as inventory_router
+from app.api.v1.endpoints.monitoring import router as monitoring_router
 from app.api.v1.endpoints.products import router as products_router
 from app.api.v1.endpoints.supplier_deliveries import router as supplier_deliveries_router
 from app.api.v1.endpoints.suppliers import router as suppliers_router
@@ -40,6 +41,7 @@ app.include_router(warehouses_router, prefix="/api/v1")
 app.include_router(suppliers_router, prefix="/api/v1")
 app.include_router(supplier_deliveries_router, prefix="/api/v1")
 app.include_router(inventory_router, prefix="/api/v1")
+app.include_router(monitoring_router, prefix="/api/v1")
 
 
 @app.get("/")
@@ -49,6 +51,7 @@ async def root():
         "status": "running",
         "docs": "/docs",
     }
+
 
 
 

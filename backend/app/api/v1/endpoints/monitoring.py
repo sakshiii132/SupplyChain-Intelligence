@@ -1,0 +1,38 @@
+﻿from fastapi import APIRouter, HTTPException, status
+
+from app.ml.monitoring.drift_monitor import DemandDriftMonitor
+from app.ml.monitoring.performance_monitor import PerformanceMonitor
+from app.schemas.monitoring.monitoring import (
+    DemandDriftResponse,
+    PerformanceMonitoringResponse,
+)
+
+router = APIRouter(prefix="/monitoring", tags=["Monitoring"])
+
+
+@router.get(
+    "/performance",
+    response_model=PerformanceMonitoringResponse,
+)
+def get_performance_metrics():
+    try:
+        return PerformanceMonitor().evaluate()
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
+
+
+@router.get(
+    "/drift",
+    response_model=DemandDriftResponse,
+)
+def get_demand_drift():
+    try:
+        return DemandDriftMonitor().evaluate()
+    except (FileNotFoundError, ValueError) as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(exc),
+        ) from exc
