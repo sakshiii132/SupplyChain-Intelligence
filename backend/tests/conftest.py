@@ -1,7 +1,8 @@
-﻿import os
+import os
 import subprocess
 import sys
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 from sqlalchemy.engine import make_url
@@ -50,8 +51,7 @@ def verify_test_database():
 
     if actual_database != TEST_DATABASE_NAME:
         raise RuntimeError(
-            f"Unsafe test database: {actual_database!r}. "
-            f"Expected {TEST_DATABASE_NAME!r}."
+            f"Unsafe test database: {actual_database!r}. Expected {TEST_DATABASE_NAME!r}."
         )
 
     print("VERIFIED APPLICATION DATABASE:", actual_database)
@@ -59,3 +59,58 @@ def verify_test_database():
     yield
 
     engine.dispose()
+
+from app.core.database import SessionLocal  # noqa: E402
+from app.core.security import create_access_token, hash_password  # noqa: E402
+from app.models.user import User, UserRole  # noqa: E402
+
+
+def create_auth_headers(role):
+    email = f"rbac-{uuid4().hex}@example.com"
+    db = SessionLocal()
+
+    try:
+        user = User(
+            email=email,
+            hashed_password=hash_password("TestPassword123!"),
+            role=role,
+            is_active=True,
+        )
+        db.add(user)
+        db.commit()
+        db.refresh(user)
+
+        token = create_access_token(subject=str(user.id))
+
+        return {
+            "email": email,
+            "headers": {"Authorization": f"Bearer {token}"},
+        }
+    finally:
+        db.close()
+
+
+@pytest.fixture
+def admin_headers():
+    account = create_auth_headers(UserRole.ADMIN)
+    yield account["headers"]
+
+    db = SessionLocal()
+    try:
+        db.query(User).filter(User.email == account["email"]).delete()
+        db.commit()
+    finally:
+        db.close()
+
+
+@pytest.fixture
+def analyst_headers():
+    account = create_auth_headers(UserRole.ANALYST)
+    yield account["headers"]
+
+    db = SessionLocal()
+    try:
+        db.query(User).filter(User.email == account["email"]).delete()
+        db.commit()
+    finally:
+        db.close()

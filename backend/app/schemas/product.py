@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -41,9 +40,7 @@ class ProductUpdate(BaseModel):
     sku: str | None = Field(default=None, min_length=1, max_length=100)
     name: str | None = Field(default=None, min_length=1, max_length=255)
     category: str | None = Field(default=None, max_length=100)
-    unit_of_measure: str | None = Field(
-        default=None, min_length=1, max_length=30
-    )
+    unit_of_measure: str | None = Field(default=None, min_length=1, max_length=30)
     is_active: bool | None = None
 
     @field_validator("sku", "name", "unit_of_measure", mode="before")

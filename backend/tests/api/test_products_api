@@ -1,0 +1,7 @@
+
+def test_unauthenticated_user_cannot_read_products():
+    anonymous_client = TestClient(app)
+
+    response = anonymous_client.get("/api/v1/products/")
+
+    assert response.status_code == 401

@@ -1,18 +1,26 @@
-
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
+from app.api.v1.endpoints.auth import require_role
 from app.core.database import get_db
+from app.models.user import UserRole
 from app.schemas.product import ProductCreate, ProductResponse, ProductUpdate
 from app.services.product_service import ProductService
 
-router = APIRouter(prefix="/products", tags=["Products"])
+router = APIRouter(
+    prefix="/products",
+    tags=["Products"],
+    dependencies=[
+        Depends(require_role(UserRole.ADMIN, UserRole.ANALYST))
+    ],
+)
 
 
 @router.post(
     "/",
     response_model=ProductResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def create_product(
     product_data: ProductCreate,
@@ -38,7 +46,11 @@ def get_product(
     return ProductService.get_product(db, product_id)
 
 
-@router.patch("/{product_id}", response_model=ProductResponse)
+@router.patch(
+    "/{product_id}",
+    response_model=ProductResponse,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
+)
 def update_product(
     product_id: int,
     product_data: ProductUpdate,
@@ -47,7 +59,11 @@ def update_product(
     return ProductService.update_product(db, product_id, product_data)
 
 
-@router.delete("/{product_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{product_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
+)
 def delete_product(
     product_id: int,
     db: Session = Depends(get_db),

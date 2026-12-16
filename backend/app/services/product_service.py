@@ -1,4 +1,4 @@
-﻿from app.repositories.product_repository import ProductRepository
+from app.repositories.product_repository import ProductRepository
 from app.schemas.product import ProductCreate, ProductUpdate
 from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 
 
 class ProductService:
-
     @staticmethod
     def create_product(db: Session, product_data: ProductCreate):
         existing = ProductRepository.get_by_sku(db, product_data.sku)
@@ -48,9 +47,7 @@ class ProductService:
         return ProductRepository.get_all(db, skip, limit)
 
     @staticmethod
-    def update_product(
-        db: Session, product_id: int, product_data: ProductUpdate
-    ):
+    def update_product(db: Session, product_id: int, product_data: ProductUpdate):
         product = ProductService.get_product(db, product_id)
         update_data = product_data.model_dump(exclude_unset=True)
 
@@ -70,9 +67,7 @@ class ProductService:
                 )
 
         try:
-            updated_product = ProductRepository.update(
-                db, product, product_data
-            )
+            updated_product = ProductRepository.update(db, product, product_data)
             db.commit()
             db.refresh(updated_product)
             return updated_product

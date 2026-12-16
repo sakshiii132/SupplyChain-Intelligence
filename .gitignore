@@ -17,3 +17,6 @@ mlruns/
 .DS_Store
 
 alembic_temp/
+
+# Jupyter temporary files
+.ipynb_checkpoints/

@@ -1,8 +1,9 @@
-﻿from app.models.inventory import Inventory
+from app.models.inventory import Inventory
 from app.models.inventory_movement import InventoryMovement
 from app.models.product import Product
 from app.models.supplier import Supplier
 from app.models.supplier_delivery import SupplierDelivery
+from app.models.user import User, UserRole
 from app.models.warehouse import Warehouse
 
 __all__ = [
@@ -12,4 +13,6 @@ __all__ = [
     "SupplierDelivery",
     "Inventory",
     "InventoryMovement",
+    "User",
+    "UserRole",
 ]

@@ -1,12 +1,7 @@
-
 from decimal import Decimal
 from uuid import uuid4
 
 from app.core.database import SessionLocal
-from app.models.inventory import Inventory
-from app.models.product import Product
-from app.models.supplier import Supplier
-from app.models.warehouse import Warehouse
 from app.repositories.inventory_repository import InventoryRepository
 from app.repositories.product_repository import ProductRepository
 from app.repositories.supplier_repository import SupplierRepository
@@ -39,9 +34,7 @@ def verify_repositories():
         assert ProductRepository.get_by_id(db, product_id) is not None
         assert ProductRepository.get_by_sku(db, product.sku) is not None
 
-        ProductRepository.update(
-            db, product, ProductUpdate(name="Updated Test Product")
-        )
+        ProductRepository.update(db, product, ProductUpdate(name="Updated Test Product"))
         assert product.name == "Updated Test Product"
         print("PRODUCT CRUD: PASSED")
 
@@ -58,9 +51,7 @@ def verify_repositories():
         assert WarehouseRepository.get_by_id(db, warehouse_id) is not None
         assert WarehouseRepository.get_by_code(db, warehouse.code) is not None
 
-        WarehouseRepository.update(
-            db, warehouse, WarehouseUpdate(city="Mumbai")
-        )
+        WarehouseRepository.update(db, warehouse, WarehouseUpdate(city="Mumbai"))
         assert warehouse.city == "Mumbai"
         print("WAREHOUSE CRUD: PASSED")
 
@@ -78,9 +69,7 @@ def verify_repositories():
         assert SupplierRepository.get_by_id(db, supplier_id) is not None
         assert SupplierRepository.get_by_code(db, supplier.code) is not None
 
-        SupplierRepository.update(
-            db, supplier, SupplierUpdate(lead_time_days=7)
-        )
+        SupplierRepository.update(db, supplier, SupplierUpdate(lead_time_days=7))
         assert supplier.lead_time_days == 7
         print("SUPPLIER CRUD: PASSED")
 
@@ -100,19 +89,13 @@ def verify_repositories():
         assert InventoryRepository.get_by_id(db, inventory.id) is not None
 
         assert (
-            InventoryRepository.get_by_product_and_warehouse(
-                db, product_id, warehouse_id
-            )
+            InventoryRepository.get_by_product_and_warehouse(db, product_id, warehouse_id)
             is not None
         )
 
-        assert len(
-            InventoryRepository.get_by_warehouse(db, warehouse_id)
-        ) >= 1
+        assert len(InventoryRepository.get_by_warehouse(db, warehouse_id)) >= 1
 
-        InventoryRepository.update(
-            db, inventory, InventoryUpdate(reorder_point=30)
-        )
+        InventoryRepository.update(db, inventory, InventoryUpdate(reorder_point=30))
         assert inventory.reorder_point == 30
         print("INVENTORY CRUD: PASSED")
 
@@ -130,10 +113,8 @@ def verify_repositories():
         # Clean up any records left behind if a test fails.
         remaining_inventory = None
         if product_id is not None and warehouse_id is not None:
-            remaining_inventory = (
-                InventoryRepository.get_by_product_and_warehouse(
-                    db, product_id, warehouse_id
-                )
+            remaining_inventory = InventoryRepository.get_by_product_and_warehouse(
+                db, product_id, warehouse_id
             )
 
         if remaining_inventory is not None:
@@ -145,9 +126,7 @@ def verify_repositories():
                 SupplierRepository.delete(db, remaining_supplier)
 
         if warehouse_id is not None:
-            remaining_warehouse = WarehouseRepository.get_by_id(
-                db, warehouse_id
-            )
+            remaining_warehouse = WarehouseRepository.get_by_id(db, warehouse_id)
             if remaining_warehouse is not None:
                 WarehouseRepository.delete(db, remaining_warehouse)
 

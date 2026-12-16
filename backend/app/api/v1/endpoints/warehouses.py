@@ -1,8 +1,9 @@
-
 from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
+from app.api.v1.endpoints.auth import require_role
 from app.core.database import get_db
+from app.models.user import UserRole
 from app.schemas.warehouse import (
     WarehouseCreate,
     WarehouseResponse,
@@ -10,13 +11,20 @@ from app.schemas.warehouse import (
 )
 from app.services.warehouse_service import WarehouseService
 
-router = APIRouter(prefix="/warehouses", tags=["Warehouses"])
+router = APIRouter(
+    prefix="/warehouses",
+    tags=["Warehouses"],
+    dependencies=[
+        Depends(require_role(UserRole.ADMIN, UserRole.ANALYST))
+    ],
+)
 
 
 @router.post(
     "/",
     response_model=WarehouseResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
 )
 def create_warehouse(
     warehouse_data: WarehouseCreate,
@@ -42,18 +50,24 @@ def get_warehouse(
     return WarehouseService.get_warehouse(db, warehouse_id)
 
 
-@router.patch("/{warehouse_id}", response_model=WarehouseResponse)
+@router.patch(
+    "/{warehouse_id}",
+    response_model=WarehouseResponse,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
+)
 def update_warehouse(
     warehouse_id: int,
     warehouse_data: WarehouseUpdate,
     db: Session = Depends(get_db),
 ):
-    return WarehouseService.update_warehouse(
-        db, warehouse_id, warehouse_data
-    )
+    return WarehouseService.update_warehouse(db, warehouse_id, warehouse_data)
 
 
-@router.delete("/{warehouse_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{warehouse_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(require_role(UserRole.ADMIN))],
+)
 def delete_warehouse(
     warehouse_id: int,
     db: Session = Depends(get_db),

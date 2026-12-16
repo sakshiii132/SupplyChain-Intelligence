@@ -12,7 +12,6 @@ if TYPE_CHECKING:
     from app.models.inventory import Inventory
 
 
-
 class Product(Base):
     __tablename__ = "products"
 
@@ -26,9 +25,7 @@ class Product(Base):
     sku: Mapped[str] = mapped_column(String(100), nullable=False)
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     category: Mapped[str | None] = mapped_column(String(100), nullable=True)
-    unit_of_measure: Mapped[str] = mapped_column(
-        String(30), nullable=False, default="unit"
-    )
+    unit_of_measure: Mapped[str] = mapped_column(String(30), nullable=False, default="unit")
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
     created_at: Mapped[datetime] = mapped_column(

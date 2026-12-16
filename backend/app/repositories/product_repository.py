@@ -1,11 +1,10 @@
-﻿from app.models.product import Product
+from app.models.product import Product
 from app.schemas.product import ProductCreate, ProductUpdate
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 
 class ProductRepository:
-
     @staticmethod
     def create(db: Session, product_data: ProductCreate) -> Product:
         product = Product(**product_data.model_dump())
@@ -24,18 +23,11 @@ class ProductRepository:
 
     @staticmethod
     def get_all(db: Session, skip: int = 0, limit: int = 50) -> list[Product]:
-        statement = (
-            select(Product)
-            .order_by(Product.id)
-            .offset(skip)
-            .limit(limit)
-        )
+        statement = select(Product).order_by(Product.id).offset(skip).limit(limit)
         return list(db.scalars(statement).all())
 
     @staticmethod
-    def update(
-        db: Session, product: Product, product_data: ProductUpdate
-    ) -> Product:
+    def update(db: Session, product: Product, product_data: ProductUpdate) -> Product:
         for field, value in product_data.model_dump(exclude_unset=True).items():
             setattr(product, field, value)
 

@@ -1,4 +1,4 @@
-﻿from app.repositories.warehouse_repository import WarehouseRepository
+from app.repositories.warehouse_repository import WarehouseRepository
 from app.schemas.warehouse import WarehouseCreate, WarehouseUpdate
 from fastapi import HTTPException, status
 from sqlalchemy.exc import IntegrityError
@@ -6,7 +6,6 @@ from sqlalchemy.orm import Session
 
 
 class WarehouseService:
-
     @staticmethod
     def create_warehouse(db: Session, warehouse_data: WarehouseCreate):
         existing = WarehouseRepository.get_by_code(db, warehouse_data.code)
@@ -48,9 +47,7 @@ class WarehouseService:
         return WarehouseRepository.get_all(db, skip, limit)
 
     @staticmethod
-    def update_warehouse(
-        db: Session, warehouse_id: int, warehouse_data: WarehouseUpdate
-    ):
+    def update_warehouse(db: Session, warehouse_id: int, warehouse_data: WarehouseUpdate):
         warehouse = WarehouseService.get_warehouse(db, warehouse_id)
         update_data = warehouse_data.model_dump(exclude_unset=True)
 
@@ -70,9 +67,7 @@ class WarehouseService:
                 )
 
         try:
-            updated_warehouse = WarehouseRepository.update(
-                db, warehouse, warehouse_data
-            )
+            updated_warehouse = WarehouseRepository.update(db, warehouse, warehouse_data)
             db.commit()
             db.refresh(updated_warehouse)
             return updated_warehouse

@@ -42,9 +42,7 @@ def cleanup_inventory_setup(db, product_id, warehouse_id):
 
     if inventory_ids:
         db.execute(
-            delete(InventoryMovement).where(
-                InventoryMovement.inventory_id.in_(inventory_ids)
-            )
+            delete(InventoryMovement).where(InventoryMovement.inventory_id.in_(inventory_ids))
         )
 
     db.execute(
@@ -54,13 +52,9 @@ def cleanup_inventory_setup(db, product_id, warehouse_id):
         )
     )
 
-    db.execute(
-        delete(Product).where(Product.id == product_id)
-    )
+    db.execute(delete(Product).where(Product.id == product_id))
 
-    db.execute(
-        delete(Warehouse).where(Warehouse.id == warehouse_id)
-    )
+    db.execute(delete(Warehouse).where(Warehouse.id == warehouse_id))
 
     db.commit()
 
@@ -338,4 +332,3 @@ def test_database_restricts_physical_warehouse_deletion(db):
 
     finally:
         cleanup_inventory_setup(db, product.id, warehouse.id)
-
