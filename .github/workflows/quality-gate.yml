@@ -1,4 +1,4 @@
-﻿name: SupplyChain Intelligence CI
+name: SupplyChain Intelligence Quality Gate
 
 on:
   push:
@@ -6,10 +6,18 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: supplychain-quality-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  backend-tests:
-    name: Backend Tests and Lint
+  backend-quality:
+    name: Backend Quality and Tests
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     services:
       postgres:
@@ -56,8 +64,8 @@ jobs:
           psql -h localhost -U postgres -d postgres \
             -c "CREATE DATABASE supplychain_test_db;"
 
-      - name: Run Ruff
+      - name: Check code quality with Ruff
         run: ruff check backend
 
-      - name: Run backend tests and migrations
-        run: pytest -q backend/tests
+      - name: Run backend tests and database migrations
+        run: python -m pytest -q backend/tests
