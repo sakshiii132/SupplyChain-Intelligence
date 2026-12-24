@@ -38,13 +38,47 @@ def create_supplier(
     return SupplierService.create_supplier(db, supplier_data)
 
 
+@router.get("/count")
+def get_supplier_count(
+    db: Session = Depends(get_db),
+):
+    return {"total": SupplierService.count_suppliers(db)}
+
+
+@router.get("/active-count")
+def get_active_supplier_count(
+    db: Session = Depends(get_db),
+):
+    return {"active": SupplierService.count_active_suppliers(db)}
+
+@router.get("/filtered-count")
+def get_filtered_supplier_count(
+    search: str | None = Query(default=None, max_length=120),
+    is_active: bool | None = Query(default=None),
+    db: Session = Depends(get_db),
+):
+    total = SupplierService.count_suppliers(db, search, is_active)
+    return {"total": total}
+
+
 @router.get("/", response_model=list[SupplierResponse])
 def get_suppliers(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=50, ge=1, le=100),
+    search: str | None = Query(default=None, max_length=120),
+    is_active: bool | None = Query(default=None),
     db: Session = Depends(get_db),
 ):
-    return SupplierService.get_suppliers(db, skip, limit)
+    return SupplierService.get_suppliers(
+        db, skip, limit, search, is_active
+    )
+
+
+@router.get("/metrics-summary")
+def get_supplier_metrics_summary(
+    db: Session = Depends(get_db),
+):
+    return SupplierService.get_supplier_metrics_summary(db)
 
 
 @router.get("/{supplier_id}", response_model=SupplierResponse)

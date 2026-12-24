@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator
 
 
 class SupplierCreate(BaseModel):
@@ -10,7 +10,7 @@ class SupplierCreate(BaseModel):
     contact_email: str | None = Field(default=None, max_length=255)
     contact_phone: str | None = Field(default=None, max_length=30)
     country: str | None = Field(default=None, max_length=100)
-    lead_time_days: int | None = Field(default=None, ge=0)
+    lead_time_days: Decimal | None = Field(default=None, ge=0, max_digits=6, decimal_places=2)
     reliability_score: Decimal | None = Field(
         default=None, ge=0, le=100, max_digits=5, decimal_places=2
     )
@@ -48,7 +48,7 @@ class SupplierUpdate(BaseModel):
     contact_email: str | None = Field(default=None, max_length=255)
     contact_phone: str | None = Field(default=None, max_length=30)
     country: str | None = Field(default=None, max_length=100)
-    lead_time_days: int | None = Field(default=None, ge=0)
+    lead_time_days: Decimal | None = Field(default=None, ge=0, max_digits=6, decimal_places=2)
     reliability_score: Decimal | None = Field(
         default=None, ge=0, le=100, max_digits=5, decimal_places=2
     )
@@ -97,7 +97,11 @@ class SupplierResponse(BaseModel):
     contact_email: str | None
     contact_phone: str | None
     country: str | None
-    lead_time_days: int | None
+    lead_time_days: Decimal | None
     reliability_score: Decimal | None
     is_active: bool
     created_at: datetime
+
+    @field_serializer("lead_time_days", "reliability_score")
+    def serialize_decimal_fields(self, value):
+        return float(value) if value is not None else None

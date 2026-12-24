@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+﻿from pydantic import BaseModel
 
 
 class PerformanceMonitoringResponse(BaseModel):
@@ -8,8 +8,8 @@ class PerformanceMonitoringResponse(BaseModel):
     mae: float
     rmse: float
     r2: float
-    mape_pct: float
-    wape_pct: float
+    mape_pct: float | None
+    wape_pct: float | None
     prediction_bias: float
     actual_mean: float
     predicted_mean: float
@@ -29,4 +29,26 @@ class DemandDriftResponse(BaseModel):
     psi: float
     status: str
     thresholds: dict[str, float]
+    note: str
+
+
+class DispatchPerformanceMonitoringResponse(BaseModel):
+    model_name: str
+    evaluation_source: str
+    observations: int
+    classification_threshold: float
+    accuracy: float
+    balanced_accuracy: float
+    precision: float
+    recall: float
+    f1_score: float
+    roc_auc: float
+    pr_auc: float
+    actual_late_rate_pct: float
+    predicted_late_rate_pct: float
+    true_negatives: int
+    false_positives: int
+    false_negatives: int
+    true_positives: int
+    status: str
     note: str

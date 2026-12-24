@@ -15,7 +15,7 @@ def create_settings(**overrides):
 
 
 def test_valid_production_configuration():
-    settings = create_settings(app_env="production")
+    settings = create_settings(app_env="production", cors_origins=["https://supplychain.example.com"])
 
     assert settings.app_env == "production"
     assert settings.debug is False

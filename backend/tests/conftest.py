@@ -65,7 +65,7 @@ from app.core.security import create_access_token, hash_password  # noqa: E402
 from app.models.user import User, UserRole  # noqa: E402
 
 
-def create_auth_headers(role):
+def create_auth_headers(role, is_super_admin=False):
     email = f"rbac-{uuid4().hex}@example.com"
     db = SessionLocal()
 
@@ -75,6 +75,7 @@ def create_auth_headers(role):
             hashed_password=hash_password("TestPassword123!"),
             role=role,
             is_active=True,
+            is_super_admin=is_super_admin,
         )
         db.add(user)
         db.commit()
@@ -92,7 +93,7 @@ def create_auth_headers(role):
 
 @pytest.fixture
 def admin_headers():
-    account = create_auth_headers(UserRole.ADMIN)
+    account = create_auth_headers(UserRole.ADMIN, is_super_admin=True)
     yield account["headers"]
 
     db = SessionLocal()
@@ -106,6 +107,20 @@ def admin_headers():
 @pytest.fixture
 def analyst_headers():
     account = create_auth_headers(UserRole.ANALYST)
+    yield account["headers"]
+
+    db = SessionLocal()
+    try:
+        db.query(User).filter(User.email == account["email"]).delete()
+        db.commit()
+    finally:
+        db.close()
+
+
+
+@pytest.fixture
+def ordinary_admin_headers():
+    account = create_auth_headers(UserRole.ADMIN, is_super_admin=False)
     yield account["headers"]
 
     db = SessionLocal()

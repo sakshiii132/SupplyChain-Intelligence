@@ -20,3 +20,36 @@ alembic_temp/
 
 # Jupyter temporary files
 .ipynb_checkpoints/
+
+# Local backups and temporary database files
+backups/
+*.bak
+*.backup
+*.decimal-backup
+*.dump
+
+# Frontend generated files
+node_modules/
+dist/
+
+# Accidental nested clone of this repository
+/SupplyChain-Intelligence/
+
+# Notebook and local working backups
+*.backup.*
+notebooks/**/Untitled*.ipynb
+
+# Python and test artifacts
+.coverage
+htmlcov/
+.mypy_cache/
+.pyright/
+.pytest_cache/
+
+# OS and editor files
+Thumbs.db
+.vscode/
+.idea/
+
+# Track the frontend environment template
+!frontend/.env.example

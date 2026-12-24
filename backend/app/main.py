@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -7,16 +7,31 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.v1.endpoints.auth import router as auth_router
+from app.api.v1.endpoints.decision_recommendations import (
+    router as decision_recommendations_router,
+)
+from app.api.v1.endpoints.decision_scenarios import router as decision_scenarios_router
+from app.api.v1.endpoints.demand_forecasts import router as demand_forecasts_router
+from app.api.v1.endpoints.dispatch_explainability import (
+    router as dispatch_explainability_router,
+)
+from app.api.v1.endpoints.dispatch_predictions import router as dispatch_predictions_router
+from app.api.v1.endpoints.explainability import router as explainability_router
 from app.api.v1.endpoints.health import router as health_router
 from app.api.v1.endpoints.inventory import router as inventory_router
+from app.api.v1.endpoints.inventory_optimization import (
+    router as inventory_optimization_router,
+)
 from app.api.v1.endpoints.monitoring import router as monitoring_router
 from app.api.v1.endpoints.products import router as products_router
 from app.api.v1.endpoints.supplier_deliveries import router as supplier_deliveries_router
 from app.api.v1.endpoints.suppliers import router as suppliers_router
+from app.api.v1.endpoints.users import router as users_router
 from app.api.v1.endpoints.warehouses import router as warehouses_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 from app.core.rate_limit import limiter
+from app.core.security_headers import SecurityHeadersMiddleware
 
 settings = get_settings()
 configure_logging()
@@ -58,14 +73,25 @@ app.add_middleware(
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type"],
 )
+
+app.add_middleware(SecurityHeadersMiddleware)
+
 app.include_router(auth_router, prefix="/api/v1")
+app.include_router(users_router, prefix="/api/v1")
 app.include_router(health_router, prefix="/api/v1")
 app.include_router(products_router, prefix="/api/v1")
 app.include_router(warehouses_router, prefix="/api/v1")
 app.include_router(suppliers_router, prefix="/api/v1")
 app.include_router(supplier_deliveries_router, prefix="/api/v1")
 app.include_router(inventory_router, prefix="/api/v1")
+app.include_router(inventory_optimization_router, prefix="/api/v1")
 app.include_router(monitoring_router, prefix="/api/v1")
+app.include_router(dispatch_predictions_router, prefix="/api/v1")
+app.include_router(demand_forecasts_router, prefix="/api/v1")
+app.include_router(decision_scenarios_router, prefix="/api/v1")
+app.include_router(decision_recommendations_router, prefix="/api/v1")
+app.include_router(explainability_router, prefix="/api/v1")
+app.include_router(dispatch_explainability_router, prefix="/api/v1")
 
 
 @app.get("/")
@@ -75,7 +101,4 @@ async def root():
         "status": "running",
         "docs": docs_url,
     }
-
-
-
 

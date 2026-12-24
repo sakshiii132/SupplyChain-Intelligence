@@ -1,4 +1,5 @@
 from datetime import datetime
+from decimal import Decimal
 
 from sqlalchemy import (
     Boolean,
@@ -39,7 +40,7 @@ class Supplier(Base):
     contact_phone: Mapped[str | None] = mapped_column(String(30), nullable=True)
     country: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
-    lead_time_days: Mapped[int | None] = mapped_column(nullable=True)
+    lead_time_days: Mapped[Decimal | None] = mapped_column(Numeric(6, 2), nullable=True)
 
     reliability_score: Mapped[float | None] = mapped_column(Numeric(5, 2), nullable=True)
 

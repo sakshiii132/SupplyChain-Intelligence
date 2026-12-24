@@ -97,3 +97,36 @@ def test_demand_drift_handles_missing_artifact(monkeypatch, admin_headers):
 
     assert response.status_code == 503
     assert "Demand history not found." in response.json()["detail"]
+
+def test_performance_endpoint_accepts_null_percentage_metrics(
+    monkeypatch,
+    admin_headers,
+):
+    expected = {
+        "model": "LinearRegression",
+        "evaluation_source": "Saved chronological test predictions",
+        "observations": 3,
+        "mae": 0.0,
+        "rmse": 0.0,
+        "r2": 1.0,
+        "mape_pct": None,
+        "wape_pct": None,
+        "prediction_bias": 0.0,
+        "actual_mean": 0.0,
+        "predicted_mean": 0.0,
+        "status": "baseline_recorded",
+        "note": "All actual demand values are zero.",
+    }
+
+    monkeypatch.setattr(
+        monitoring_endpoint.PerformanceMonitor,
+        "evaluate",
+        lambda self: expected,
+    )
+
+    with TestClient(app, headers=admin_headers) as client:
+        response = client.get("/api/v1/monitoring/performance")
+
+    assert response.status_code == 200, response.text
+    assert response.json()["mape_pct"] is None
+    assert response.json()["wape_pct"] is None

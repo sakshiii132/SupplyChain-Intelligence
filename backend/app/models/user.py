@@ -12,6 +12,12 @@ class UserRole(StrEnum):
     ANALYST = "analyst"
 
 
+class AccountApprovalStatus(StrEnum):
+    PENDING = "pending"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+
+
 class User(Base):
     __tablename__ = "users"
 
@@ -34,6 +40,24 @@ class User(Base):
         ),
         nullable=False,
         default=UserRole.ANALYST,
+    )
+
+    requested_role: Mapped[UserRole] = mapped_column(
+        String(20),
+        nullable=False,
+        default=UserRole.ANALYST,
+    )
+
+    approval_status: Mapped[AccountApprovalStatus] = mapped_column(
+        String(20),
+        nullable=False,
+        default=AccountApprovalStatus.APPROVED,
+    )
+
+    is_super_admin: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=False,
     )
 
     is_active: Mapped[bool] = mapped_column(

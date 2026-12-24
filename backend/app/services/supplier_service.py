@@ -45,6 +45,8 @@ class SupplierService:
         db: Session,
         skip: int = 0,
         limit: int = 50,
+        search: str | None = None,
+        is_active: bool | None = None,
     ):
         if skip < 0 or limit < 1 or limit > 100:
             raise HTTPException(
@@ -52,7 +54,34 @@ class SupplierService:
                 detail="Invalid pagination parameters.",
             )
 
-        return SupplierRepository.get_all(db, skip, limit)
+        return SupplierRepository.get_all(
+            db, skip, limit, search, is_active
+        )
+
+    @staticmethod
+    def count_suppliers(
+        db: Session,
+        search: str | None = None,
+        is_active: bool | None = None,
+    ) -> int:
+        return SupplierRepository.count_all(db, search, is_active)
+
+    @staticmethod
+    def get_supplier_metrics_summary(db: Session) -> dict:
+        from app.repositories.supplier_delivery_repository import (
+            SupplierDeliveryRepository,
+        )
+
+        summary = SupplierRepository.get_metrics_summary(db)
+        summary["total_suppliers"] = SupplierRepository.count_all(db)
+        summary.update(
+            SupplierDeliveryRepository.get_global_performance_summary(db)
+        )
+        return summary
+
+    @staticmethod
+    def count_active_suppliers(db: Session) -> int:
+        return SupplierRepository.count_active(db)
 
     @staticmethod
     def update_supplier(

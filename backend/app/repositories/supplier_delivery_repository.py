@@ -78,3 +78,41 @@ class SupplierDeliveryRepository:
             )
         )
         return list(db.scalars(statement).all())
+
+
+    @staticmethod
+    def get_global_performance_summary(db: Session) -> dict:
+        from sqlalchemy import case, func
+
+        statement = select(
+            func.count(SupplierDelivery.id),
+            func.sum(
+                case(
+                    (
+                        SupplierDelivery.actual_delivery_date
+                        <= SupplierDelivery.expected_delivery_date,
+                        1,
+                    ),
+                    else_=0,
+                )
+            ),
+        ).where(
+            SupplierDelivery.status == "delivered",
+            SupplierDelivery.actual_delivery_date.is_not(None),
+        )
+
+        completed, on_time = db.execute(statement).one()
+        completed = completed or 0
+        on_time = on_time or 0
+        late = completed - on_time
+
+        return {
+            "completed_deliveries": completed,
+            "on_time_deliveries": on_time,
+            "late_deliveries": late,
+            "on_time_delivery_rate": (
+                round(on_time / completed * 100, 2)
+                if completed
+                else None
+            ),
+        }

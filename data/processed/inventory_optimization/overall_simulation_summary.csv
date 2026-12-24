@@ -1,0 +1,2 @@
+products_simulated,total_demand,fulfilled_demand,lost_sales,service_level_percentage,products_with_stockouts,total_stockout_days,total_replenishment_orders
+500,1844,1330,514,72.12581344902385,116,315,1167

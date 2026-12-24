@@ -14,7 +14,7 @@ from app.core.security import (
     hash_password,
     verify_password,
 )
-from app.models.user import User, UserRole
+from app.models.user import AccountApprovalStatus, User, UserRole
 from app.schemas.auth import TokenResponse, UserRegister, UserResponse
 
 router = APIRouter(prefix="/auth", tags=["Authentication"])
@@ -29,7 +29,9 @@ oauth2_scheme = OAuth2PasswordBearer(
     response_model=UserResponse,
     status_code=status.HTTP_201_CREATED,
 )
+@limiter.limit("10/hour")
 def register_user(
+    request: Request,
     user_data: UserRegister,
     db: Session = Depends(get_db),
 ):
@@ -49,6 +51,8 @@ def register_user(
         email=email,
         hashed_password=hash_password(user_data.password),
         role=UserRole.ANALYST,
+        requested_role=user_data.requested_role,
+        approval_status=AccountApprovalStatus.PENDING,
         is_active=True,
     )
 
@@ -88,6 +92,18 @@ def login_user(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password.",
             headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    if user.approval_status == AccountApprovalStatus.PENDING:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account is awaiting administrator approval.",
+        )
+
+    if user.approval_status == AccountApprovalStatus.REJECTED:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Your account registration was not approved.",
         )
 
     if not user.is_active:
@@ -131,7 +147,11 @@ def get_current_user(
 
     user = db.get(User, user_id)
 
-    if user is None or not user.is_active:
+    if (
+        user is None
+        or not user.is_active
+        or user.approval_status != AccountApprovalStatus.APPROVED
+    ):
         raise credentials_exception
 
     return user
@@ -150,6 +170,21 @@ def require_role(*allowed_roles: UserRole):
         return current_user
 
     return role_checker
+
+
+def require_super_admin(
+    current_user: User = Depends(get_current_user),
+) -> User:
+    if (
+        current_user.role != UserRole.ADMIN
+        or not current_user.is_super_admin
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Only the main administrator can approve or reject accounts.",
+        )
+
+    return current_user
 
 
 @router.get("/me", response_model=UserResponse)

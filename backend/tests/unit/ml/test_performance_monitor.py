@@ -85,3 +85,17 @@ def test_zero_actual_demand_handles_mape(tmp_path):
 
     assert result["mape_pct"] == pytest.approx(10.0)
     assert result["wape_pct"] == pytest.approx(20.0)
+
+def test_all_zero_actual_demand_returns_null_percentage_metrics(tmp_path):
+    create_artifacts(
+        tmp_path,
+        actual=[0, 0, 0],
+        predicted=[0, 0, 0],
+    )
+
+    result = PerformanceMonitor(artifact_dir=tmp_path).evaluate()
+
+    assert result["mape_pct"] is None
+    assert result["wape_pct"] is None
+    assert result["mae"] == 0
+    assert result["rmse"] == 0

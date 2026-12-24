@@ -7,7 +7,7 @@ from app.core.database import SessionLocal
 from app.core.rate_limit import limiter
 from app.core.security import create_access_token
 from app.main import app
-from app.models.user import User
+from app.models.user import AccountApprovalStatus, User
 from fastapi.testclient import TestClient
 
 client = TestClient(app)
@@ -41,6 +41,8 @@ def test_register_user_with_analyst_role():
         data = response.json()
         assert data["email"] == email
         assert data["role"] == "analyst"
+        assert data["requested_role"] == "analyst"
+        assert data["approval_status"] == "pending"
         assert data["is_active"] is True
         assert "hashed_password" not in data
 
@@ -92,6 +94,16 @@ def test_login_returns_access_token_and_user_profile():
         )
         assert register_response.status_code == 201
 
+        db = SessionLocal()
+        try:
+            user = db.query(User).filter(User.email == email).first()
+            assert user is not None
+            user.role = user.requested_role
+            user.approval_status = AccountApprovalStatus.APPROVED
+            db.commit()
+        finally:
+            db.close()
+
         login_response = client.post(
             "/api/v1/auth/login",
             data={"username": email, "password": password},
@@ -119,6 +131,64 @@ def test_login_returns_access_token_and_user_profile():
     finally:
         cleanup_user(email)
 
+
+
+
+def test_pending_user_cannot_login():
+    email = create_unique_email()
+    password = "StrongPassword123!"
+
+    try:
+        register_response = client.post(
+            "/api/v1/auth/register",
+            json={"email": email, "password": password},
+        )
+        assert register_response.status_code == 201
+
+        login_response = client.post(
+            "/api/v1/auth/login",
+            data={"username": email, "password": password},
+        )
+
+        assert login_response.status_code == 403
+        assert login_response.json()["detail"] == (
+            "Your account is awaiting administrator approval."
+        )
+    finally:
+        cleanup_user(email)
+
+
+def test_rejected_user_cannot_login():
+    email = create_unique_email()
+    password = "StrongPassword123!"
+
+    try:
+        register_response = client.post(
+            "/api/v1/auth/register",
+            json={"email": email, "password": password},
+        )
+        assert register_response.status_code == 201
+
+        db = SessionLocal()
+        try:
+            user = db.query(User).filter(User.email == email).first()
+            assert user is not None
+            user.approval_status = AccountApprovalStatus.REJECTED
+            db.commit()
+        finally:
+            db.close()
+
+        login_response = client.post(
+            "/api/v1/auth/login",
+            data={"username": email, "password": password},
+        )
+
+        assert login_response.status_code == 403
+        assert login_response.json()["detail"] == (
+            "Your account registration was not approved."
+        )
+    finally:
+        cleanup_user(email)
 
 def test_login_rejects_invalid_password():
     email = create_unique_email()
@@ -230,4 +300,33 @@ def test_login_rate_limit_blocks_sixth_attempt():
         assert responses[5].status_code == 429
 
     finally:
+        limiter.reset()
+
+
+def test_registration_rate_limit_blocks_eleventh_attempt():
+    limiter.reset()
+    email = create_unique_email()
+    payload = {
+        "email": email,
+        "password": "StrongPassword123!",
+    }
+
+    try:
+        responses = [
+            client.post(
+                "/api/v1/auth/register",
+                json=payload,
+            )
+            for _ in range(11)
+        ]
+
+        assert responses[0].status_code == 201
+        assert all(
+            response.status_code == 409
+            for response in responses[1:10]
+        )
+        assert responses[10].status_code == 429
+
+    finally:
+        cleanup_user(email)
         limiter.reset()
